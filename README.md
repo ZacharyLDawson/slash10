@@ -12,6 +12,7 @@ Rate your favourite albums, compare rankings and create shareable videos and ima
 
 - **Album search:** Apple Music / iTunes and Deezer, artist discographies, popularity-based results, duplicate filtering, pagination, manual entry and custom cover art.
 - **Track ratings:** 0–10 or 0–5 scales, 0.1 or 0.5 increments, sliders, direct score entry, live averages and colour-coded rankings. Purple is reserved for perfect scores.
+- **Record room:** Explore your saved rankings in a 3D listening room, inspect and rearrange album sleeves across four walls, and play track previews on the turntable. Supports mouse and touch controls.
 - **Interactive vinyl:** Spinning record with detailed grooves, draggable tonearm and track previews.
 - **Audio editing:** Loop a preview or upload audio, adjust the waveform, playback position, clip boundaries and independent fades.
 - **Ranking exports:** Animated videos targeting 60 fps (MP4 / WebM) and PNG photos, from 720p to 4K, with 16:9, 9:16 TikTok-safe and 1:1 formats, nine render styles, custom backgrounds and optional spinning vinyl.
@@ -30,7 +31,8 @@ Rate your favourite albums, compare rankings and create shareable videos and ima
 2. Rate the tracks and optionally customise the soundtrack.
 3. Choose your export settings, then generate, preview, download or share your ranking.
 4. Sign in to sync your collection, compare albums and explore artist discographies.
-5. Choose a username to set up your account profile, then select which albums to share and manage privacy and follow requests.
+5. Open Record Room from My Rankings to browse, arrange and listen to your collection.
+6. Choose a username to set up your account profile, then select which albums to share and manage privacy and follow requests.
 
 ## Technology
 
