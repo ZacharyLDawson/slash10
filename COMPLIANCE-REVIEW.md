@@ -2,13 +2,8 @@
 
 Development only; not a legal clearance or launch approval. Stable and the shared Supabase/Cloudflare production infrastructure must not be changed by this review.
 
-## Implemented for review
-- Catalogue previews use the HTML media player rather than a downloaded/decoded in-memory preview cache. Only linked, eligible Apple preview URLs are accepted; older saved editions without a direct link need to be searched again. Deezer catalogue calls are restored at the operator's request for existing search behaviour; provider access and terms remain unresolved. Ratings and original references are retained.
-- Direct Apple store destinations and attribution are displayed near the ranker/Record Room preview controls. Plain text links are **not approved Apple badge artwork**; replace with genuine, verified Apple badge assets and assess promotional use before public release. Existing on-site artwork, including search, profiles, map and Room, is still pending licensing review.
-- Ranking export sounds default to silence and cannot use API previews. Local audio export requires an explicit rights confirmation. That confirmation is not independent clearance.
-- Album artwork rendering restored at the operator's request in development only, including ranking photos/videos, posters, comparison/discography and Taste Map exports. Copyright exceptions, supplier terms and redistribution rights still need review before public release; the change is not clearance. Catalogue audio remains excluded.
-- Account provides a JSON download of the current user's cloud rankings and a private contact route for account deletion/full access requests. Existing reporting, blocking and private-by-default profile functionality retained. No database migration or live data deletion.
-- Terms/privacy drafts and footer expanded. Operator must confirm identity/contact and adoption before production.
+## Current state — documentation-only development build
+At the operator's request, the development HTML is the current published organisation stable HTML with only the expanded legal footer substituted. Original previews, preview caching, soundtracks, artwork exports, search and account functionality have been reinstated. Earlier development-only playback/export guards, added attribution controls and JSON download are no longer present. The terms and privacy drafts and private contact route are retained and updated accurately. No production service settings or data changed. This rollback does not resolve the previously identified rights or privacy issues, and must not be treated as launch clearance.
 
 ## Release blockers / operator actions
 1. Confirm legally permitted catalogue data, on-site artwork and preview uses (including Record Room, profile and Taste Map). Apple's API is promotional, not a general soundtrack or content redistribution license. Verify badge artwork via Apple identity guidelines; verify links appear near all relevant promotional material. Obtain suitable alternative sources or keep affected uses disabled if not covered. No Apple/Deezer communications were sent.
