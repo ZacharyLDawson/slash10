@@ -3526,6 +3526,11 @@ function getVinylSprite(){
 let blurCache={key:'',canvas:null};
 function getBlurBg(W,H){return null;}
 
+function drawSpinningVinyl(ctx,t,vinyl,cx,cy,cs,vx,vy,vr){
+  if(!vinyl)return;
+  ctx.save();ctx.translate(vx,vy);ctx.rotate((t/1.8)*Math.PI*2);ctx.drawImage(vinyl,-vr,-vr,vr*2,vr*2);ctx.restore();
+}
+
 /* Borderless Cover Render */
 function drawCover(ctx,cx,cy,cs,theme){
   {
