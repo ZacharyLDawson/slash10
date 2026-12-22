@@ -6,7 +6,7 @@
 
 Rate your favourite albums, compare rankings and create shareable videos and images — directly in your browser.
 
-**[Open stable website](https://zacharyldawson.github.io/slash10/)** · [Experimental preview](https://slash10-experimental.pages.dev/)
+**[Open stable website](https://slash10app.github.io/)** · [Experimental preview](https://slash10-experimental.pages.dev/)
 
 ## Features
 
@@ -38,4 +38,4 @@ Rate your favourite albums, compare rankings and create shareable videos and ima
 
 Single-page HTML, CSS and JavaScript with Canvas, Web Audio, WebCodecs and MediaRecorder; Supabase authentication and database; Cloudflare Workers and KV for sharing; hosted on GitHub Pages. No frontend build step required.
 
-[Privacy Policy](https://zacharyldawson.github.io/slash10/privacy.html)
+[Privacy Policy](https://slash10app.github.io/privacy.html)
