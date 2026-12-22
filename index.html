@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="./profile.png">
 <meta property="og:description" content="Search an album, rate every track, attach audio, and export 16:9, 9:16, or 1:1 ranking videos and photos.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://zacharyldawson.github.io/slash10/">
+<meta property="og:url" content="https://slash10app.github.io/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -1720,7 +1720,7 @@ html:has(#tasteMap[open]){overflow:hidden;scrollbar-gutter:auto}
     </section>
   </div>
 </main>
-<footer class="container site-footer"><a href="privacy.html" target="_blank" rel="noopener noreferrer" id="navPrivacyLink">privacy policy</a></footer>
+<footer class="container site-footer"><a href="privacy.html" target="_blank" rel="noopener noreferrer" id="navPrivacyLink">privacy</a> · <a href="legal.html" target="_blank" rel="noopener noreferrer">terms</a> · <a href="legal.html#copyright" target="_blank" rel="noopener noreferrer">copyright</a> · <a href="legal.html#community" target="_blank" rel="noopener noreferrer">community</a> · <a href="legal.html#attributions" target="_blank" rel="noopener noreferrer">attributions</a> · <a href="privacy.html#contact" target="_blank" rel="noopener noreferrer">contact</a> · <a href="legal.html#report" target="_blank" rel="noopener noreferrer">report content</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <dialog id="rankingConfirm" aria-labelledby="confirmTitle">
@@ -2026,7 +2026,7 @@ function getCloudBackend(){
   };
 }
 const authClient=window.supabase?.createClient(DEFAULT_SUPABASE_URL,DEFAULT_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const AUTH_REDIRECT=['https://slash10-experimental.pages.dev','https://album-ranker-experimental.pages.dev'].includes(window.location.origin)?window.location.origin+'/':'https://zacharyldawson.github.io/slash10/';
+const AUTH_REDIRECT=['https://slash10app.github.io','https://slash10-experimental.pages.dev','https://album-ranker-experimental.pages.dev'].includes(window.location.origin)?window.location.origin+'/':'https://zacharyldawson.github.io/slash10/';
 const AR_AUTH_RETURN='albumRanker_googleReturn_v1';
 function markAuthReturn(on){try{if(on)sessionStorage.setItem(AR_AUTH_RETURN,'1');else sessionStorage.removeItem(AR_AUTH_RETURN)}catch(e){}}
 function hasAuthReturn(){try{return sessionStorage.getItem(AR_AUTH_RETURN)==='1'}catch(e){return false}}
