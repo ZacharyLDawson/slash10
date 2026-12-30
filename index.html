@@ -1421,7 +1421,7 @@ html:has(#tasteMap[open]){overflow:hidden;scrollbar-gutter:auto}
               <input type="number" id="duration" value="20" min="8" max="180" step="0.1" style="width:88px">
             </div>
           </div>
-          <div class="field"><label for="renderStyle">render style</label><select id="renderStyle" aria-label="Ranking render style"><option value="classic">classic</option><option value="underline">grouped underline</option><option value="tinted">tinted progress bar</option><option value="split">split columns</option><option value="fading">fading colour</option><option value="typography">typography first</option><option value="rank">colour-coded rank</option><option value="mono">monochrome progress</option><option value="illuminated">illuminated score</option></select></div>
+          <div class="field"><label for="renderStyle">render style</label><select id="renderStyle" aria-label="Ranking render style"><option value="classic">classic</option><option value="bubbles">bubbles</option><option value="underline">grouped underline</option><option value="tinted">tinted progress bar</option><option value="split">split columns</option><option value="fading">fading colour</option><option value="typography">typography first</option><option value="rank">colour-coded rank</option><option value="mono">monochrome progress</option><option value="illuminated">illuminated score</option></select></div>
           <label class="fade-opt"><input type="checkbox" id="vinylOpt" checked> include spinning vinyl</label>
           <div class="row">
             <button id="go">make ranking video</button>
@@ -1706,7 +1706,7 @@ html:has(#tasteMap[open]){overflow:hidden;scrollbar-gutter:auto}
       <div class="settings-group"><h2>export defaults</h2>
         <label class="setting-row"><div>aspect ratio</div><select id="prefAspect"><option value="landscape">16:9</option><option value="standard">4:3</option><option value="portrait">9:16</option><option value="square">1:1</option></select></label>
         <label class="setting-row"><div>resolution</div><select id="prefRes"><option>720p</option><option>1080p</option><option>1440p</option><option>2160p</option></select></label>
-        <label class="setting-row"><div>render style</div><select id="prefRenderStyle"><option value="classic">classic</option><option value="underline">grouped underline</option><option value="tinted">tinted progress bar</option><option value="split">split columns</option><option value="fading">fading colour</option><option value="typography">typography first</option><option value="rank">colour-coded rank</option><option value="mono">monochrome progress</option><option value="illuminated">illuminated score</option></select></label>
+        <label class="setting-row"><div>render style</div><select id="prefRenderStyle"><option value="classic">classic</option><option value="bubbles">bubbles</option><option value="underline">grouped underline</option><option value="tinted">tinted progress bar</option><option value="split">split columns</option><option value="fading">fading colour</option><option value="typography">typography first</option><option value="rank">colour-coded rank</option><option value="mono">monochrome progress</option><option value="illuminated">illuminated score</option></select></label>
         <label class="setting-row"><div>background</div><select id="prefBg"><option value="blur">blurred cover</option><option value="black">pure black</option><option value="light">light</option><option value="paper">paper</option></select></label>
         <label class="setting-row"><div>video duration (seconds)</div><input type="number" id="prefDuration" min="8" max="180" step="0.1"></label>
         <label class="setting-row"><div>include spinning vinyl</div><input type="checkbox" id="prefVinyl"></label>
@@ -3551,7 +3551,7 @@ function getVinylSprite(){
 }
 
 let blurCache={key:'',canvas:null};
-function exportBlurRadius(W,H){return Math.max(1,Math.round(12*Math.min(W,H)/1080))}
+function exportBlurRadius(W,H){return Math.max(1,Math.round(4*Math.min(W,H)/1080))}
 function getBlurBg(W,H){
   if(!album.img)return null;
   const k=`${coverVersion}|${W}x${H}`;if(blurCache.key===k&&blurCache.canvas)return blurCache.canvas;
@@ -3559,7 +3559,7 @@ function getBlurBg(W,H){
   const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);
   const iw=album.img.naturalWidth||album.img.width||1000,ih=album.img.naturalHeight||album.img.height||1000;
   const scale=Math.max(W/iw,H/ih)*1.18,dw=iw*scale,dh=ih*scale,dx=(W-dw)/2,dy=(H-dh)/2;
-  const tiny=document.createElement('canvas');tiny.width=tiny.height=160;
+  const tiny=document.createElement('canvas');tiny.width=tiny.height=512;
   const tg=tiny.getContext('2d');tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';tg.drawImage(album.img,0,0,tiny.width,tiny.height);
   const blurPx=exportBlurRadius(W,H);
   g.save();if('filter' in g)g.filter=`blur(${blurPx}px) brightness(0.55) saturate(1.25)`;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
@@ -3593,7 +3593,7 @@ function outlinedText(ctx,txt,x,y,fs){
 // Keep global indices for the countdown, even when a new column starts.
 function drawRankedList(ctx,t,ranked,o,per,intro,cfg,theme){
   const n=ranked.length,style=normaliseRenderStyle(o.renderStyle);
-  const bubbles=o.aspect==='portrait'&&style==='classic';
+  const bubbles=style==='bubbles';
   const split=n>=(bubbles?13:19),rows=split?Math.ceil(n/2):n;
   const gap=o.aspect==='portrait'?40:24,lw=split?(cfg.lw-gap)/2:cfg.lw;
   const render=bubbles?drawBubbleColumn:style==='classic'?drawRankedListClassic:drawStyledColumn;
@@ -3611,6 +3611,9 @@ function drawBubbleColumn(ctx,t,ranked,o,progress,cfg,theme){
   const {lx,lw,top,avail,rows,start,end}=cfg,n=ranked.length;
   const rh=Math.min(rows<n?148:110,avail/rows),fs=Math.max(1,Math.min(rows<n?26:34,Math.floor(rh*.44)));
   ctx.save();ctx.textBaseline='middle';ctx.font='600 '+fs+'px '+CFONT;
+  // Canvas 'middle' centers the font box, which can leave the digits sitting high.
+  const digits=ctx.measureText('0');
+  const labelOffset=(digits.actualBoundingBoxAscent-digits.actualBoundingBoxDescent)/2;
   const nameX=lx+ctx.measureText('#'+n).width+fs*.55;
   const w=ctx.measureText('10.0').width+fs,h=fs*1.68,x=lx+lw-w-2;
   for(let i=start;i<end;i++){
@@ -3618,16 +3621,19 @@ function drawBubbleColumn(ctx,t,ranked,o,progress,cfg,theme){
     const value=p>=1?it.rating:ratingRollValue(it.rating,p);
     const rgb=renderColourParts(ratingColor(value,o.maxScale));
     const color=rankRGB(theme.text==='#fff'?rankMix(rgb,[255,255,255],.83):rankMix(rgb,[0,0,0],.56));
-    ctx.textAlign='left';ctx.fillStyle=p>0?color:theme.rowNum;ctx.fillText('#'+(i+1),lx,y);
+    ctx.textAlign='left';ctx.fillStyle=p>0?color:theme.rowNum;ctx.fillText('#'+(i+1),lx,y+labelOffset);
     if(!p)continue;
     ctx.save();ctx.globalAlpha*=ease(p);
     const selected=o.sel!==null&&it.i===o.sel;
-    ctx.fillStyle=theme.text;ctx.fillText(fit(ctx,it.name,x-nameX-fs*.5-(selected?30:0)),nameX,y);
+    ctx.fillStyle=theme.text;ctx.fillText(fit(ctx,it.name,x-nameX-fs*.5-(selected?30:0)),nameX,y+labelOffset);
     if(selected)eqBars(ctx,x-28,y+7,t,theme.text,false);
     rrect(ctx,x,y-h/2,w,h,h/2);
     ctx.fillStyle=theme.text==='#fff'?'rgba(0,0,0,.46)':'rgba(255,255,255,.55)';ctx.fill();
     ctx.lineWidth=Math.max(1,fs*.08);ctx.strokeStyle=color;ctx.stroke();
-    ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(value.toFixed(1),x+w/2,y);
+    ctx.textAlign='center';ctx.fillStyle=color;
+    const score=value.toFixed(1),bounds=ctx.measureText(score);
+    ctx.fillText(score,x+w/2+(bounds.actualBoundingBoxLeft-bounds.actualBoundingBoxRight)/2,
+      y+(bounds.actualBoundingBoxAscent-bounds.actualBoundingBoxDescent)/2);
     ctx.restore();
   }
   ctx.restore();
@@ -3668,7 +3674,7 @@ function drawRankedListClassic(ctx,t,ranked,o,progress,cfg,theme){
 
 // Each style uses the same reveal order, rating count-up and score scale as Classic.
 function normaliseRenderStyle(value){
- return ['classic','underline','tinted','split','fading','typography','rank','mono','illuminated'].includes(value)?value:'classic';
+ return ['classic','bubbles','underline','tinted','split','fading','typography','rank','mono','illuminated'].includes(value)?value:'classic';
 }
 const rankRenderColours=new Map();
 function renderColourParts(col){
