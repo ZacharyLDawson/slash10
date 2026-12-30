@@ -1421,7 +1421,7 @@ html:has(#tasteMap[open]){overflow:hidden;scrollbar-gutter:auto}
               <input type="number" id="duration" value="20" min="8" max="180" step="0.1" style="width:88px">
             </div>
           </div>
-          <div class="field"><label for="renderStyle">render style</label><select id="renderStyle" aria-label="Ranking render style"><option value="classic">classic</option><option value="bubbles">bubbles</option><option value="underline">grouped underline</option><option value="tinted">tinted progress bar</option><option value="split">split columns</option><option value="fading">fading colour</option><option value="typography">typography first</option><option value="rank">colour-coded rank</option><option value="mono">monochrome progress</option><option value="illuminated">illuminated score</option></select></div>
+          <div class="field"><label for="renderStyle">render style</label><select id="renderStyle" aria-label="Ranking render style"><option value="classic">classic</option><option value="bubbles">bubbles</option><option value="underline">grouped underline</option><option value="tinted">tinted progress bar</option><option value="split">split columns</option><option value="fading">fading colour</option><option value="typography">typography first</option><option value="typographyColour">typography first · coloured scores</option><option value="rank">colour-coded rank</option></select></div>
           <label class="fade-opt"><input type="checkbox" id="vinylOpt" checked> include spinning vinyl</label>
           <div class="row">
             <button id="go">make ranking video</button>
@@ -1706,7 +1706,7 @@ html:has(#tasteMap[open]){overflow:hidden;scrollbar-gutter:auto}
       <div class="settings-group"><h2>export defaults</h2>
         <label class="setting-row"><div>aspect ratio</div><select id="prefAspect"><option value="landscape">16:9</option><option value="standard">4:3</option><option value="portrait">9:16</option><option value="square">1:1</option></select></label>
         <label class="setting-row"><div>resolution</div><select id="prefRes"><option>720p</option><option>1080p</option><option>1440p</option><option>2160p</option></select></label>
-        <label class="setting-row"><div>render style</div><select id="prefRenderStyle"><option value="classic">classic</option><option value="bubbles">bubbles</option><option value="underline">grouped underline</option><option value="tinted">tinted progress bar</option><option value="split">split columns</option><option value="fading">fading colour</option><option value="typography">typography first</option><option value="rank">colour-coded rank</option><option value="mono">monochrome progress</option><option value="illuminated">illuminated score</option></select></label>
+        <label class="setting-row"><div>render style</div><select id="prefRenderStyle"><option value="classic">classic</option><option value="bubbles">bubbles</option><option value="underline">grouped underline</option><option value="tinted">tinted progress bar</option><option value="split">split columns</option><option value="fading">fading colour</option><option value="typography">typography first</option><option value="typographyColour">typography first · coloured scores</option><option value="rank">colour-coded rank</option></select></label>
         <label class="setting-row"><div>background</div><select id="prefBg"><option value="blur">blurred cover</option><option value="black">pure black</option><option value="light">light</option><option value="paper">paper</option></select></label>
         <label class="setting-row"><div>video duration (seconds)</div><input type="number" id="prefDuration" min="8" max="180" step="0.1"></label>
         <label class="setting-row"><div>include spinning vinyl</div><input type="checkbox" id="prefVinyl"></label>
@@ -2056,6 +2056,7 @@ $('#promptDismissBtn').addEventListener('click',()=>{
 const PREF_DEFAULTS={theme:'dark',motion:false,scale:10,step:.1,aspect:'landscape',res:'1080p',renderStyle:'classic',bg:'blur',duration:20,vinyl:true,auto:true,toast:true,draft:true};
 const PREF_KEY='albumRanker_settings_v1';
 let prefs={...PREF_DEFAULTS,...readStorage(PREF_KEY,{})};
+prefs.renderStyle=normaliseRenderStyle(prefs.renderStyle);
 const prefControls={theme:'prefTheme',motion:'prefMotion',scale:'prefScale',step:'prefStep',aspect:'prefAspect',res:'prefRes',renderStyle:'prefRenderStyle',bg:'prefBg',duration:'prefDuration',vinyl:'prefVinyl',auto:'prefAuto',toast:'prefToast',draft:'prefDraft'};
 function motionReduced(){return !!prefs.motion||matchMedia('(prefers-reduced-motion: reduce)').matches}
 function applyPrefs(){document.documentElement.dataset.theme=prefs.theme==='light'||(prefs.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.dataset.motion=motionReduced()?'reduce':'normal';$('#saveRankingBtn').classList.toggle('hide',!!prefs.auto);$('#accSignedInBox').querySelector('p').textContent=prefs.auto?'Signed in. Rankings are saved to your account when exported.':'Signed in. Use save ranking to add an album to your account.';if(!prefs.auto){clearTimeout(saveTimer);++saveGeneration;autoSaveActive=false}updateSavePrompt();renderDraft()}
@@ -3551,7 +3552,7 @@ function getVinylSprite(){
 }
 
 let blurCache={key:'',canvas:null};
-function exportBlurRadius(W,H){return Math.max(1,Math.round(4*Math.min(W,H)/1080))}
+function exportBlurRadius(W,H){return Math.max(1,Math.round(3*Math.min(W,H)/1080))}
 function getBlurBg(W,H){
   if(!album.img)return null;
   const k=`${coverVersion}|${W}x${H}`;if(blurCache.key===k&&blurCache.canvas)return blurCache.canvas;
@@ -3628,7 +3629,6 @@ function drawBubbleColumn(ctx,t,ranked,o,progress,cfg,theme){
     ctx.fillStyle=theme.text;ctx.fillText(fit(ctx,it.name,x-nameX-fs*.5-(selected?30:0)),nameX,y+labelOffset);
     if(selected)eqBars(ctx,x-28,y+7,t,theme.text,false);
     rrect(ctx,x,y-h/2,w,h,h/2);
-    ctx.fillStyle=theme.text==='#fff'?'rgba(0,0,0,.46)':'rgba(255,255,255,.55)';ctx.fill();
     ctx.lineWidth=Math.max(1,fs*.08);ctx.strokeStyle=color;ctx.stroke();
     ctx.textAlign='center';ctx.fillStyle=color;
     const score=value.toFixed(1),bounds=ctx.measureText(score);
@@ -3645,7 +3645,6 @@ function drawRankedListClassic(ctx,t,ranked,o,progress,cfg,theme){
   for(let i=cfg.start;i<cfg.end;i++){
     const p=progress(i);
     const y=Math.round(top+(i-cfg.start)*rh),rowH=Math.round(top+(i-cfg.start+1)*rh)-y;
-    ctx.fillStyle=theme.rowBg;rrect(ctx,lx,y+2,lw,rowH-4,0);ctx.fill();
     ctx.fillStyle=theme.rowNum;ctx.font=`600 ${fs}px ${CFONT}`;ctx.fillText('#'+(i+1),lx+12,y+rowH/2+fs*.35);
     if(p<=0)continue;
     const e=ease(p),it=ranked[i],isSel=o.sel!==null&&it.i===o.sel;
@@ -3674,7 +3673,7 @@ function drawRankedListClassic(ctx,t,ranked,o,progress,cfg,theme){
 
 // Each style uses the same reveal order, rating count-up and score scale as Classic.
 function normaliseRenderStyle(value){
- return ['classic','bubbles','underline','tinted','split','fading','typography','rank','mono','illuminated'].includes(value)?value:'classic';
+ return ['classic','bubbles','underline','tinted','split','fading','typography','typographyColour','rank'].includes(value)?value:'classic';
 }
 const rankRenderColours=new Map();
 function renderColourParts(col){
@@ -3693,7 +3692,7 @@ function drawStyledColumn(ctx,t,ranked,o,progress,cfg,theme){
  const style=normaliseRenderStyle(o.renderStyle);
  const n=ranked.length;
  const {lx,lw,top,avail,maxRh}=cfg,rh=Math.min(maxRh,avail/cfg.rows);
- const light=theme.text!=='#fff',surface=light?'#ececec':'#141414',ink=light?'#111':'#fff',neutral=light?'#d2d2d2':'#303030',track=light?'#c8c8c8':'#353535',rule=light?'#c7c7c7':'#2a2a2a';
+ const light=theme.text!=='#fff',ink=light?'#111':'#fff',track=light?'#c8c8c8':'#353535';
  const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
  const rect=(x,y,w,h,color)=>{if(w>0&&h>0){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}};
  ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';
@@ -3712,7 +3711,6 @@ function drawStyledColumn(ctx,t,ranked,o,progress,cfg,theme){
   const ratio=clamp(value/(o.maxScale||10),0,1),col=ratingColor(value,o.maxScale),rgb=(style==='tinted'||style==='fading')?renderColourParts(col):null,filled=barW*ratio;
   const selected=o.sel!==null&&it.i===o.sel;
   let nameRight=scoreLeft-pad-iconW,textY=Y+h/2,rankInkColour=ink;
-  rect(lx,Y,lw,h,surface);
   if(style==='underline'){
    const band=Math.max(1,Math.min(7,h*.13)),bandY=Y+h-pad*.45-band;
    rect(lx+pad,bandY,Math.max(0,barW-pad*2),band,track);
@@ -3739,14 +3737,8 @@ function drawStyledColumn(ctx,t,ranked,o,progress,cfg,theme){
 
 
    }
-  }else if(style==='typography'){
-   rect(lx,Y+h-Math.min(1,h*.05),lw,Math.min(1,h*.05),rule);
   }else if(style==='rank'){
    if(p>0){rect(lx,Y,rankW,h,col);rankInkColour=rankInk(col)}
-  }else if(style==='mono'){
-   if(p>0&&filled>0){rect(lx,Y,filled,h,neutral);const edge=Math.min(filled,Math.max(1,h*.11));rect(lx+filled-edge,Y,edge,h,col)}
-  }else if(style==='illuminated'){
-   if(p>0){rect(lx,Y,filled,h,neutral);rect(scoreLeft,Y,scoreW,h,col)}
   }
   // Clip labels and scores to their respective row and column.
   ctx.save();ctx.beginPath();ctx.rect(lx,Y,lw,h);ctx.clip();
@@ -3757,7 +3749,7 @@ function drawStyledColumn(ctx,t,ranked,o,progress,cfg,theme){
    ctx.font='600 '+fs+'px '+CFONT;ctx.fillStyle=rankInkColour;ctx.textAlign='center';labelText('#'+(i+1),lx+rankW/2,textY,Math.max(1,rankW-pad));
    const room=Math.max(0,nameRight-labelX);
    if(room>fs){ctx.textAlign='left';ctx.fillStyle=ink;const label=fit(ctx,String(it.name||''),room);const slide=Math.min(pad*1.5,room*.1)*(1-e);ctx.save();ctx.beginPath();ctx.rect(labelX,Y,room,h);ctx.clip();labelText(label,labelX+slide,textY);ctx.restore()}
-   ctx.save();ctx.globalAlpha= smooth((e-.15)/.3);ctx.font='600 '+scoreFs+'px '+CFONT;ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.fillStyle='#fff';outlinedText(ctx,value.toFixed(1),scoreX,y+rowH/2+scoreFs*.35,scoreFs);ctx.restore();
+   ctx.save();ctx.globalAlpha= smooth((e-.15)/.3);ctx.font='600 '+scoreFs+'px '+CFONT;ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.fillStyle=style==='typographyColour'?col:'#fff';outlinedText(ctx,value.toFixed(1),scoreX,y+rowH/2+scoreFs*.35,scoreFs);ctx.restore();
    if(selected&&iconW>0){const sz=iconSize,ix=scoreLeft-pad-sz,base=textY+sz*.45;for(let k=0;k<3;k++){const bh=sz*(.25+.75*Math.abs(Math.sin(t*6+k*1.7)));rect(ix+k*sz/3,base-bh,Math.max(1,sz*.19),bh,ink)}}
   }else{
    ctx.font='600 '+fs+'px '+CFONT;ctx.fillStyle='#777';ctx.textAlign='center';ctx.fillText('#'+(i+1),lx+rankW/2,textY,Math.max(1,rankW-pad));
