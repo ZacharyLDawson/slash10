@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <title>slash10</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Search any album, rate every track from 0 to 10 with interactive vinyl previews, attach a soundtrack, and export 16:9, 9:16, or 1:1 ranking videos and photos.">
+<meta name="description" content="Search any album, rate every track from 0 to 10 with interactive vinyl previews, attach a soundtrack, and export 16:9, 4:3, 9:16, or 1:1 ranking videos and photos.">
 <meta property="og:title" content="slash10">
 <meta property="og:site_name" content="/10">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="apple-touch-icon" href="./profile.png">
-<meta property="og:description" content="Search an album, rate every track, attach audio, and export 16:9, 9:16, or 1:1 ranking videos and photos.">
+<meta property="og:description" content="Search an album, rate every track, attach audio, and export 16:9, 4:3, 9:16, or 1:1 ranking videos and photos.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://slash10app.github.io/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -567,6 +567,11 @@ details#manual[open] summary::after{content:"[-]"}
 .track button.on{background:var(--inverse-bg);color:var(--inverse-text);border-color:var(--inverse-bg)}
 .slider-wrap{display:flex;align-items:center;gap:8px;min-width:0}
 .slider-wrap input[type=range]{flex:1;min-width:0}
+#renderStyle{width:100%;min-width:0}
+.blur-control{font-size:12px;color:var(--text-muted)}
+.blur-control input{--score-col:var(--text)}
+.blur-control input:focus-visible{outline:1px solid currentColor}
+.blur-control output{min-width:5ch;text-align:right}
 .nudge-pair{display:inline-flex;align-items:center;flex-shrink:0}
 .track button.nudge{
   width:24px;height:24px;padding:0;
@@ -641,7 +646,7 @@ input[type=range]::-moz-range-thumb{
 #ainfo{margin:16px 0 0;font-size:12px;color:var(--text-muted)}
 
 /* ---------- Export ---------- */
-.export-controls{background:var(--bg-alt);border:1px solid var(--border);padding:16px;display:grid;gap:16px}
+.export-controls{grid-template-columns:minmax(0,1fr);background:var(--bg-alt);border:1px solid var(--border);padding:16px;display:grid;gap:16px}
 .field{display:flex;flex-direction:column;gap:4px}
 .field label{font-size:12px;color:var(--text-muted)}
 #vs{margin:16px 0 0;font-size:12px;color:var(--text-muted)}
@@ -1196,7 +1201,7 @@ html:has(#tasteMap[open]){overflow:hidden;scrollbar-gutter:auto}
         <div><span class="k">01</span><span>search album or enter tracks manually</span></div>
         <div><span class="k">02</span><span>rate each track 0 to 10</span></div>
         <div><span class="k">03</span><span>select the soundtrack for your ranking</span></div>
-        <div><span class="k">04</span><span>export 16:9, 9:16, or 1:1 video or photo</span></div>
+        <div><span class="k">04</span><span>export 16:9, 4:3, 9:16, or 1:1 video or photo</span></div>
       </div>
       <div id="draftPanel" class="hide" aria-label="Unfinished ranking">
         <div class="fs-12 muted" style="margin-bottom:10px">continue where you left off</div>
@@ -1389,7 +1394,7 @@ html:has(#tasteMap[open]){overflow:hidden;scrollbar-gutter:auto}
             <div class="field">
               <label for="aspect">format</label>
               <select id="aspect" aria-label="Export format">
-                <option value="landscape">16:9</option>
+                <option value="landscape">16:9</option><option value="standard">4:3</option>
                 <option value="portrait">9:16 (tiktok)</option>
                 <option value="square">1:1 square</option>
               </select>
@@ -1421,8 +1426,16 @@ html:has(#tasteMap[open]){overflow:hidden;scrollbar-gutter:auto}
               <input type="number" id="duration" value="20" min="8" max="180" step="0.1" style="width:88px">
             </div>
           </div>
-          <div class="field"><label for="renderStyle">render style</label><select id="renderStyle" aria-label="Ranking render style"><option value="classic">classic</option><option value="underline">grouped underline</option><option value="tinted">tinted progress bar</option><option value="split">split columns</option><option value="fading">fading colour</option><option value="typography">typography first</option><option value="rank">colour-coded rank</option><option value="mono">monochrome progress</option><option value="illuminated">illuminated score</option></select></div>
-          <label class="fade-opt"><input type="checkbox" id="vinylOpt" checked> include spinning vinyl</label>
+          <div class="slider-wrap blur-control">
+            <label for="bgBlur">background blur</label>
+            <input type="range" id="bgBlur" min="0" max="30" step="1" value="3">
+            <output for="bgBlur">3 px</output>
+          </div>
+          <div class="field"><label for="renderStyle">render style</label><select id="renderStyle" aria-label="Ranking render style"><option value="classic">classic</option><option value="bubbles">bubbles</option><option value="underline">grouped underline</option><option value="tinted">tinted progress bar</option><option value="split">split columns</option><option value="fading">fading colour</option><option value="typography">typography first</option><option value="typographyColour">typography first · coloured scores</option><option value="rank">colour-coded rank</option></select></div>
+          <div class="row">
+            <label class="fade-opt"><input type="checkbox" id="blackRows" checked> black track backgrounds</label>
+            <label class="fade-opt"><input type="checkbox" id="vinylOpt" checked> include spinning vinyl</label>
+          </div>
           <div class="row">
             <button id="go">make ranking video</button>
             <button id="goPhoto" type="button">make ranking photo</button>
@@ -1633,7 +1646,7 @@ html:has(#tasteMap[open]){overflow:hidden;scrollbar-gutter:auto}
           <div class="row" style="justify-content:space-between;align-items:center;margin:12px 0"><span class="fs-12 muted" id="discCount"></span><div class="row" style="gap:6px"><button type="button" class="btn-file sec" id="discScale10" aria-pressed="true">/10</button><button type="button" class="btn-file sec" id="discScale5" aria-pressed="false">/5</button><button type="button" class="btn-file sec" id="discRetry">refresh albums</button></div></div>
           <div id="discRows"></div><div id="discMissing" class="hide"><div class="disc-missing-head"><h3>not yet ranked</h3><span id="discCatalogStatus" class="fs-12 muted" role="status"></span></div><div id="discMissingRows"></div></div>
           <div class="export-section"><h2>export options</h2><div class="export-controls"><div class="export-fields">
-            <div class="field"><label for="discAspect">format</label><select id="discAspect"><option value="auto">fit discography</option><option value="landscape">16:9</option><option value="portrait">9:16 (tiktok)</option><option value="square">1:1</option></select></div>
+            <div class="field"><label for="discAspect">format</label><select id="discAspect"><option value="auto">fit discography</option><option value="landscape">16:9</option><option value="standard">4:3</option><option value="portrait">9:16 (tiktok)</option><option value="square">1:1</option></select></div>
             <div class="field"><label for="discRes">resolution</label><select id="discRes"><option>720p</option><option selected>1080p</option><option>1440p</option><option>2160p</option></select></div>
             <div class="field"><label for="discBg">background</label><div class="background-field"><select id="discBg"><option value="black">pure black</option><option value="light">light</option><option value="paper">paper</option><option value="custom">custom colour</option></select><input type="color" id="discCustom" class="hide" value="#121a24" aria-label="Custom discography background"></div></div>
           </div>
@@ -1678,9 +1691,14 @@ html:has(#tasteMap[open]){overflow:hidden;scrollbar-gutter:auto}
         <div class="compare-table" id="cmpTracks"></div>
         <div class="export-section">
           <h2>export options</h2><div class="export-controls"><div class="export-fields">
-          <div class="field"><label for="cmpAspect">format</label><select id="cmpAspect"><option value="auto">fit tracklist</option><option value="landscape">16:9</option><option value="portrait">9:16 (tiktok)</option><option value="square">1:1</option></select></div>
+          <div class="field"><label for="cmpAspect">format</label><select id="cmpAspect"><option value="auto">fit tracklist</option><option value="landscape">16:9</option><option value="standard">4:3</option><option value="portrait">9:16 (tiktok)</option><option value="square">1:1</option></select></div>
           <div class="field"><label for="cmpRes">resolution</label><select id="cmpRes"><option>720p</option><option selected>1080p</option><option>1440p</option><option>2160p</option></select></div>
           <div class="field"><label for="cmpBg">background</label><div class="background-field"><select id="cmpBg"><option value="black">pure black</option><option value="blur">blurred album covers</option><option value="light">light</option><option value="paper">paper</option><option value="custom">custom colour</option></select><input type="color" id="cmpCustom" class="hide" value="#121a24" aria-label="Custom comparison background"></div></div>
+          </div>
+          <div class="slider-wrap blur-control hide">
+            <label for="cmpBlur">background blur</label>
+            <input type="range" id="cmpBlur" min="0" max="30" step="1" value="3">
+            <output for="cmpBlur">3 px</output>
           </div>
         <label class="fade-opt"><input type="checkbox" id="cmpIncludeStats"> include album statistics in photo</label>
         <div class="row"><button type="button" id="cmpExport">make comparison photo</button><span class="fs-12 muted" id="cmpExportStatus" role="status"></span></div>
@@ -1704,9 +1722,9 @@ html:has(#tasteMap[open]){overflow:hidden;scrollbar-gutter:auto}
         <label class="setting-row"><div>rating step</div><select id="prefStep"><option value="0.1">0.1</option><option value="0.5">0.5</option></select></label>
       </div>
       <div class="settings-group"><h2>export defaults</h2>
-        <label class="setting-row"><div>aspect ratio</div><select id="prefAspect"><option value="landscape">16:9</option><option value="portrait">9:16</option><option value="square">1:1</option></select></label>
+        <label class="setting-row"><div>aspect ratio</div><select id="prefAspect"><option value="landscape">16:9</option><option value="standard">4:3</option><option value="portrait">9:16</option><option value="square">1:1</option></select></label>
         <label class="setting-row"><div>resolution</div><select id="prefRes"><option>720p</option><option>1080p</option><option>1440p</option><option>2160p</option></select></label>
-        <label class="setting-row"><div>render style</div><select id="prefRenderStyle"><option value="classic">classic</option><option value="underline">grouped underline</option><option value="tinted">tinted progress bar</option><option value="split">split columns</option><option value="fading">fading colour</option><option value="typography">typography first</option><option value="rank">colour-coded rank</option><option value="mono">monochrome progress</option><option value="illuminated">illuminated score</option></select></label>
+        <label class="setting-row"><div>render style</div><select id="prefRenderStyle"><option value="classic">classic</option><option value="bubbles">bubbles</option><option value="underline">grouped underline</option><option value="tinted">tinted progress bar</option><option value="split">split columns</option><option value="fading">fading colour</option><option value="typography">typography first</option><option value="typographyColour">typography first · coloured scores</option><option value="rank">colour-coded rank</option></select></label>
         <label class="setting-row"><div>background</div><select id="prefBg"><option value="blur">blurred cover</option><option value="black">pure black</option><option value="light">light</option><option value="paper">paper</option></select></label>
         <label class="setting-row"><div>video duration (seconds)</div><input type="number" id="prefDuration" min="8" max="180" step="0.1"></label>
         <label class="setting-row"><div>include spinning vinyl</div><input type="checkbox" id="prefVinyl"></label>
@@ -2056,6 +2074,7 @@ $('#promptDismissBtn').addEventListener('click',()=>{
 const PREF_DEFAULTS={theme:'dark',motion:false,scale:10,step:.1,aspect:'landscape',res:'1080p',renderStyle:'classic',bg:'blur',duration:20,vinyl:true,auto:true,toast:true,draft:true};
 const PREF_KEY='albumRanker_settings_v1';
 let prefs={...PREF_DEFAULTS,...readStorage(PREF_KEY,{})};
+prefs.renderStyle=normaliseRenderStyle(prefs.renderStyle);
 const prefControls={theme:'prefTheme',motion:'prefMotion',scale:'prefScale',step:'prefStep',aspect:'prefAspect',res:'prefRes',renderStyle:'prefRenderStyle',bg:'prefBg',duration:'prefDuration',vinyl:'prefVinyl',auto:'prefAuto',toast:'prefToast',draft:'prefDraft'};
 function motionReduced(){return !!prefs.motion||matchMedia('(prefers-reduced-motion: reduce)').matches}
 function applyPrefs(){document.documentElement.dataset.theme=prefs.theme==='light'||(prefs.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.dataset.motion=motionReduced()?'reduce':'normal';$('#saveRankingBtn').classList.toggle('hide',!!prefs.auto);$('#accSignedInBox').querySelector('p').textContent=prefs.auto?'Signed in. Rankings are saved to your account when exported.':'Signed in. Use save ranking to add an album to your account.';if(!prefs.auto){clearTimeout(saveTimer);++saveGeneration;autoSaveActive=false}updateSavePrompt();renderDraft()}
@@ -2072,7 +2091,19 @@ function clearMatchingDraft(snap,uid){const key=draftKey(uid),saved=readStorage(
 function renderDraft(){const panel=$('#draftPanel');if(!panel)return;const d=prefs.draft?readStorage(draftKey(),null):null;const active=d&&draftDirty&&tracks.length&&activeDraftOwner===draftOwner()&&makeAlbumKey(album.title,album.artist)===d.albumKey;panel.classList.toggle('hide',!d||!d.tracks?.length||!!active);if(!d||!d.tracks?.length)return;$('#draftTitle').textContent=d.title;const n=(d.touched||[]).length;$('#draftDetail').textContent=[d.artist,n+' of '+d.tracks.length+' tracks adjusted',d.needsCover?'reselect custom cover':null].filter(Boolean).join(' · ');$('#draftProgress').style.width=Math.min(100,n/d.tracks.length*100)+'%';const art=$('#draftArt');art.classList.toggle('hide',!d.artUrls?.[0]);if(d.artUrls?.[0])art.src=d.artUrls[0]}
 $('#draftResume').onclick=async()=>{const d=readStorage(draftKey(),null);if(!d)return;safeSetHash('');showView('ranker');await loadFromSnapshot(d,true);if(d.needsCover)rankingNotice('draft restored — reselect custom cover',true);else rankingNotice('unfinished ranking restored')};
 $('#draftDismiss').onclick=async()=>{const key=draftKey(),draft=readStorage(key,null);if(!draft)return;if(!await confirmRankingAction({title:'discard unfinished ranking?',action:'discard',snap:draft}))return;const current=readStorage(key,null);if(draftKey()!==key||!current||current.albumKey!==draft.albumKey||current.updatedAt!==draft.updatedAt)return;try{localStorage.removeItem(key)}catch(e){}renderDraft()};
-function applyAlbumDefaults(){scaleMax=Number(prefs.scale)===5?5:10;ratingStep=Number(prefs.step)===.5?.5:.1;$('#scale10').classList.toggle('on',scaleMax===10);$('#scale5').classList.toggle('on',scaleMax===5);$('#step05').classList.toggle('on',ratingStep===.5);$('#step01').classList.toggle('on',ratingStep===.1);$('#scaleHead').textContent=`0–${scaleMax}`;$('#aspect').value=prefs.aspect;$('#resolution').value=prefs.res;$('#bgStyle').value=prefs.bg;$('#duration').value=prefs.duration;$('#vinylOpt').checked=prefs.vinyl;$('#renderStyle').value=normaliseRenderStyle(prefs.renderStyle);syncExportUI()}
+// Keep each style's choice while switching between previews for this album.
+const rowChoices=new Map();
+function syncRowChoice(){
+  const style=$('#renderStyle').value;
+  $('#blackRows').checked=rowChoices.get(style)??(style==='classic');
+}
+function restoreExportAppearance(snap={}){
+  rowChoices.clear();
+  if(typeof snap.blackRows==='boolean')rowChoices.set($('#renderStyle').value,snap.blackRows);
+  $('#bgBlur').value=Number.isFinite(snap.bgBlur)?snap.bgBlur:3;
+  syncRowChoice();
+}
+function applyAlbumDefaults(){scaleMax=Number(prefs.scale)===5?5:10;ratingStep=Number(prefs.step)===.5?.5:.1;$('#scale10').classList.toggle('on',scaleMax===10);$('#scale5').classList.toggle('on',scaleMax===5);$('#step05').classList.toggle('on',ratingStep===.5);$('#step01').classList.toggle('on',ratingStep===.1);$('#scaleHead').textContent=`0–${scaleMax}`;$('#aspect').value=prefs.aspect;$('#resolution').value=prefs.res;$('#bgStyle').value=prefs.bg;$('#duration').value=prefs.duration;$('#vinylOpt').checked=prefs.vinyl;$('#renderStyle').value=normaliseRenderStyle(prefs.renderStyle);restoreExportAppearance();syncExportUI()}
 function snapshotAlbum(){
   const remoteArts=(album.artUrls||[]).filter(u=>u&&!u.startsWith('blob:'));
   return{
@@ -2090,6 +2121,8 @@ function snapshotAlbum(){
     res:$('#resolution').value,
     bgStyle:$('#bgStyle').value,
     bgCustom:$('#bgCustom').value,
+    bgBlur:+$('#bgBlur').value,
+    blackRows:$('#blackRows').checked,
     vinylOpt:$('#vinylOpt').checked,
     renderStyle:normaliseRenderStyle($('#renderStyle').value),
     duration:+$('#duration').value||20,
@@ -2139,12 +2172,13 @@ async function loadFromSnapshot(snap,isDraft=false){
   $('#step05').classList.toggle('on',ratingStep===0.5);
   $('#step01').classList.toggle('on',ratingStep===0.1);
   $('#scaleHead').textContent=`0–${scaleMax}`;
-  if(snap.aspect&&['landscape','portrait','square'].includes(snap.aspect))$('#aspect').value=snap.aspect;
+  if(snap.aspect&&['landscape','standard','portrait','square'].includes(snap.aspect))$('#aspect').value=snap.aspect;
   if(snap.res&&['720p','1080p','1440p','2160p','4k'].includes(snap.res))$('#resolution').value=snap.res==='2160p'?'2160p':snap.res;
   if(snap.bgStyle&&['black','blur','light','paper','custom'].includes(snap.bgStyle))$('#bgStyle').value=snap.bgStyle;
   if(snap.bgCustom)$('#bgCustom').value=snap.bgCustom;
   if(typeof snap.vinylOpt==='boolean')$('#vinylOpt').checked=snap.vinylOpt;
   $('#renderStyle').value=normaliseRenderStyle(snap.renderStyle||prefs.renderStyle);
+  restoreExportAppearance(snap);
   if(snap.duration)$('#duration').value=snap.duration;
   syncExportUI();
   await setAlbum(
@@ -3493,7 +3527,7 @@ const RES_OPTIONS=[
 ];
 function getResScale(res){return RES_OPTIONS.find(r=>r.id===res)?.scale||1}
 function getAspectDims(aspect,res='1080p'){
-  const base=aspect==='portrait'?{W:1080,H:1920}:(aspect==='square'?{W:1080,H:1080}:{W:1920,H:1080});
+  const base=aspect==='portrait'?{W:1080,H:1920}:(aspect==='square'?{W:1080,H:1080}:{W:aspect==='standard'?1440:1920,H:1080});
   const s=getResScale(res);
   return{W:Math.round(base.W*s),H:Math.round(base.H*s)};
 }
@@ -3551,18 +3585,26 @@ function getVinylSprite(){
 }
 
 let blurCache={key:'',canvas:null};
-function getBlurBg(W,H){
+function exportBlurRadius(W,H,amount){return amount===0?0:Math.max(1,Math.round(amount*Math.min(W,H)/1080))}
+// Downsample for browsers without canvas filters. At zero use the original cover.
+function blurSource(ctx,img,amount){
+  if(!amount||'filter' in ctx)return img;
+  const small=document.createElement('canvas');
+  small.width=small.height=Math.max(12,Math.round(1080/(amount*2)));
+  small.getContext('2d').drawImage(img,0,0,small.width,small.height);
+  return small;
+}
+function getBlurBg(W,H,amount=+$('#bgBlur').value){
   if(!album.img)return null;
-  const k=`${coverVersion}|${W}x${H}`;if(blurCache.key===k&&blurCache.canvas)return blurCache.canvas;
+  const k=`${coverVersion}|${W}x${H}|${amount}`;if(blurCache.key===k&&blurCache.canvas)return blurCache.canvas;
   const c=document.createElement('canvas');c.width=W;c.height=H;
   const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);
   const iw=album.img.naturalWidth||album.img.width||1000,ih=album.img.naturalHeight||album.img.height||1000;
   const scale=Math.max(W/iw,H/ih)*1.18,dw=iw*scale,dh=ih*scale,dx=(W-dw)/2,dy=(H-dh)/2;
-  const tiny=document.createElement('canvas');tiny.width=28;tiny.height=28;
-  const tg=tiny.getContext('2d');tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';tg.drawImage(album.img,0,0,28,28);
-  const blurPx=Math.max(24,Math.round(46*(Math.min(W,H)/1080)));
-  g.save();if('filter' in g)g.filter=`blur(${blurPx}px) brightness(0.55) saturate(1.25)`;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  g.drawImage(tiny,dx,dy,dw,dh);g.restore();
+  const blurPx=exportBlurRadius(W,H,amount);
+  g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  if('filter' in g)g.filter=`blur(${blurPx}px) brightness(0.55) saturate(1.25)`;
+  g.drawImage(blurSource(g,album.img,amount),dx,dy,dw,dh);g.restore();
   g.fillStyle='rgba(0,0,0,0.44)';g.fillRect(0,0,W,H);
   blurCache={key:k,canvas:c};return c;
 }
@@ -3589,15 +3631,75 @@ function outlinedText(ctx,txt,x,y,fs){
 }
 
 /* Clean Render Typography with Animated Score Count-Up Bars */
-function drawRankedListClassic(ctx,t,ranked,o,per,intro,cfg,theme){
-  const n=ranked.length,total=n*per,finalT=intro+total,{lx,lw,top,avail,maxRh}=cfg,rh=Math.min(maxRh,avail/n),fs=Math.max(12,Math.floor(rh*.42));
-  /* Each row takes ~0.5-1.1s (was ~0.15-0.55s) and rows overlap like a waterfall; the last row (#1) lands exactly at finalT */
-  const dur=Math.min(total*.85,clamp(per*2.4,.5,1.1)),stag=n>1?(total-dur)/(n-1):0;
+// Keep global indices for the countdown, even when a new column starts.
+function drawRankedList(ctx,t,ranked,o,per,intro,cfg,theme){
+  const n=ranked.length,style=normaliseRenderStyle(o.renderStyle);
+  const bubbles=style==='bubbles';
+  if(o.blackRows??(style==='classic'))theme={...theme,text:'#fff',rowNum:'#999',backing:'rgba(12,12,12,.82)'};
+  const split=n>=(bubbles?13:19),rows=split?Math.ceil(n/2):n;
+  // Fill the usable height after splitting. Cap very short EPs at seven rows' spacing.
+  const adaptive=o.aspect==='portrait'||o.aspect==='standard';
+  const limit=adaptive?cfg.avail/7:bubbles?(split?148:110):cfg.maxRh;
+  const rh=Math.min(limit,cfg.avail/rows);
+  const gap=o.aspect==='portrait'?40:24,lw=split?(cfg.lw-gap)/2:cfg.lw;
+  const render=bubbles?drawBubbleColumn:style==='classic'?drawRankedListClassic:drawStyledColumn;
+  const total=n*per,dur=Math.max(.0001,Math.min(total*.85,clamp(per*2.4,.5,1.1)));
+  const stag=n>1?(total-dur)/(n-1):0;
+  const progress=i=>clamp((t-(intro+(n-1-i)*stag))/dur,0,1);
+  for(let start=0;start<n;start+=rows){
+    const lx=cfg.lx+(start?lw+gap:0);
+    render(ctx,t,ranked,o,progress,{...cfg,lx,lw,start,end:Math.min(start+rows,n),rows,rh,adaptive},theme);
+  }
+  return intro+n*per;
+}
+
+// Use spare row height for long titles. Keep score and rank alignment independent.
+function trackLabelLines(ctx,name,room,fs,height,adaptive){
+  if(adaptive&&height>=fs*2.4&&ctx.measureText(name).width>room)return titleLines(ctx,name,room,2);
+  return [fit(ctx,name,room)];
+}
+
+function drawBubbleColumn(ctx,t,ranked,o,progress,cfg,theme){
+  const {lx,lw,top,rh,rows,start,end}=cfg,n=ranked.length;
+  const fs=Math.max(1,Math.min(rows<n?26:34,Math.floor(rh*.44)));
+  ctx.save();ctx.textBaseline='middle';ctx.font='600 '+fs+'px '+CFONT;
+  // Canvas 'middle' centers the font box, which can leave the digits sitting high.
+  const digits=ctx.measureText('0');
+  const labelOffset=(digits.actualBoundingBoxAscent-digits.actualBoundingBoxDescent)/2;
+  const nameX=lx+ctx.measureText('#'+n).width+fs*.55;
+  const w=ctx.measureText('10.0').width+fs,h=fs*1.68,x=lx+lw-w-2;
+  for(let i=start;i<end;i++){
+    const y=top+(i-start+.5)*rh,it=ranked[i],p=progress(i);
+    if(theme.backing){ctx.fillStyle=theme.backing;ctx.fillRect(lx-5,y-h*.65,lw+10,h*1.3)}
+    const value=p>=1?it.rating:ratingRollValue(it.rating,p);
+    const rgb=renderColourParts(ratingColor(value,o.maxScale));
+    const color=rankRGB(theme.text==='#fff'?rankMix(rgb,[255,255,255],.83):rankMix(rgb,[0,0,0],.56));
+    ctx.textAlign='left';ctx.fillStyle=p>0?color:theme.rowNum;ctx.fillText('#'+(i+1),lx,y+labelOffset);
+    if(!p)continue;
+    ctx.save();ctx.globalAlpha*=ease(p);
+    const selected=o.sel!==null&&it.i===o.sel;
+    ctx.fillStyle=theme.text;
+    const lines=trackLabelLines(ctx,it.name,x-nameX-fs*.5-(selected?30:0),fs,rh,cfg.adaptive);
+    lines.forEach((line,j)=>ctx.fillText(line,nameX,y+labelOffset+(j-(lines.length-1)/2)*fs*1.1));
+    if(selected)eqBars(ctx,x-28,y+7,t,theme.text,false);
+    rrect(ctx,x,y-h/2,w,h,h/2);
+    ctx.lineWidth=Math.max(1,fs*.08);ctx.strokeStyle=color;ctx.stroke();
+    ctx.textAlign='center';ctx.fillStyle=color;
+    const score=value.toFixed(1),bounds=ctx.measureText(score);
+    ctx.fillText(score,x+w/2+(bounds.actualBoundingBoxLeft-bounds.actualBoundingBoxRight)/2,
+      y+(bounds.actualBoundingBoxAscent-bounds.actualBoundingBoxDescent)/2);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawRankedListClassic(ctx,t,ranked,o,progress,cfg,theme){
+  const {lx,lw,top,rh}=cfg,fs=Math.max(1,Math.floor(Math.min(rh*.42,lw*.058,36)));
   const sstep=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
-  for(let i=0;i<n;i++){
-    const start=intro+(n-1-i)*stag,p=clamp((t-start)/dur,0,1);
-    const y=Math.round(top+i*rh),rowH=Math.round(top+(i+1)*rh)-y;
-    ctx.fillStyle=theme.rowBg;rrect(ctx,lx,y+2,lw,rowH-4,0);ctx.fill();
+  for(let i=cfg.start;i<cfg.end;i++){
+    const p=progress(i);
+    const y=Math.round(top+(i-cfg.start)*rh),rowH=Math.round(top+(i-cfg.start+1)*rh)-y;
+    if(theme.backing){ctx.fillStyle=theme.backing;ctx.fillRect(lx,y+2,lw,Math.max(0,rowH-4))}
     ctx.fillStyle=theme.rowNum;ctx.font=`600 ${fs}px ${CFONT}`;ctx.fillText('#'+(i+1),lx+12,y+rowH/2+fs*.35);
     if(p<=0)continue;
     const e=ease(p),it=ranked[i],isSel=o.sel!==null&&it.i===o.sel;
@@ -3611,8 +3713,9 @@ function drawRankedListClassic(ctx,t,ranked,o,per,intro,cfg,theme){
     ctx.save();ctx.beginPath();ctx.rect(lx,y,clipW,rowH);ctx.clip();
     ctx.fillStyle='#fff';ctx.font=`600 ${fs}px ${CFONT}`;
     outlinedText(ctx,'#'+(i+1),lx+12,y+rowH/2+fs*.35,fs);
-    const textX=lx+12+fs*2.8,maxTextW=Math.max(40,(lx+barW)-textX-(isSel?32:8)),trackLabel=fit(ctx,it.name,maxTextW);
-    outlinedText(ctx,trackLabel,textX,y+rowH/2+fs*.35,fs);
+    const textX=lx+12+fs*2.8,maxTextW=Math.max(40,(lx+barW)-textX-(isSel?32:8));
+    const lines=trackLabelLines(ctx,it.name,maxTextW,fs,rowH,cfg.adaptive);
+    lines.forEach((line,j)=>outlinedText(ctx,line,textX,y+rowH/2+fs*(.35+(j-(lines.length-1)/2)*1.1),fs));
     ctx.restore();
     /* score counts up in step with the bar */
     ctx.save();ctx.globalAlpha=sstep((e-.15)/.3);
@@ -3621,12 +3724,12 @@ function drawRankedListClassic(ctx,t,ranked,o,per,intro,cfg,theme){
     if(isSel)eqBars(ctx,Math.round(lx+lw-24-scoreW-24),Math.round(y+rowH/2+7),t,'#fff',false);
     ctx.restore();
   }
-  return finalT;
+
 }
 
 // Each style uses the same reveal order, rating count-up and score scale as Classic.
 function normaliseRenderStyle(value){
- return ['classic','underline','tinted','split','fading','typography','rank','mono','illuminated'].includes(value)?value:'classic';
+ return ['classic','bubbles','underline','tinted','split','fading','typography','typographyColour','rank'].includes(value)?value:'classic';
 }
 const rankRenderColours=new Map();
 function renderColourParts(col){
@@ -3641,32 +3744,31 @@ function rankLuminance(rgb){return rgb.map(v=>{v/=255;return v<=.04045?v/12.92:M
 function rankMix(rgb,base,amount){return rgb.map((v,i)=>Math.round(base[i]+(v-base[i])*amount))}
 function rankRGB(rgb){return 'rgb('+rgb.join(',')+')'}
 function rankInk(col){return rankLuminance(renderColourParts(col))>.179?'#000':'#fff'}
-function drawRankedList(ctx,t,ranked,o,per,intro,cfg,theme){
+function drawStyledColumn(ctx,t,ranked,o,progress,cfg,theme){
  const style=normaliseRenderStyle(o.renderStyle);
- if(style==='classic')return drawRankedListClassic(ctx,t,ranked,o,per,intro,cfg,theme);
- const n=ranked.length,total=n*per,finalT=intro+total;if(!n)return finalT;
- const {lx,lw,top,avail,maxRh}=cfg,rh=Math.min(maxRh,avail/n);
- const dur=Math.max(.0001,Math.min(total*.85,clamp(per*2.4,.5,1.1))),stag=n>1?(total-dur)/(n-1):0;
- const light=theme.text!=='#fff',surface=light?'#ececec':'#141414',ink=light?'#111':'#fff',neutral=light?'#d2d2d2':'#303030',track=light?'#c8c8c8':'#353535',rule=light?'#c7c7c7':'#2a2a2a';
+ const n=ranked.length;
+ const {lx,lw,top,rh}=cfg;
+ const light=theme.text!=='#fff',ink=light?'#111':'#fff',track=light?'#c8c8c8':'#353535';
  const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
  const rect=(x,y,w,h,color)=>{if(w>0&&h>0){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}};
  ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';
  // Calculate columns once: subpixel row rounding and the soundtrack icon cannot shift them.
  const nominal=Math.max(2,Math.floor(rh)),gap=Math.min(4,Math.max(1,Math.round(nominal*.10))),bodyH=nominal-gap;
- const fs=Math.max(1,Math.floor(Math.min(style==='underline'?bodyH*.48:bodyH*.53,36))),pad=Math.max(2,Math.min(12,Math.floor(bodyH*.22)));
- const scoreFs=Math.max(12,Math.floor(rh*.42));
+ const labelLimit=cfg.adaptive&&cfg.rows<n&&style!=='underline'?Math.max(24,bodyH/2.4):36;
+ const fs=Math.max(1,Math.floor(Math.min(style==='underline'?bodyH*.48:bodyH*.53,lw*.058,36,labelLimit))),pad=Math.max(2,Math.min(12,Math.floor(bodyH*.22)));
+ const scoreFs=Math.max(1,Math.floor(Math.min(rh*.42,lw*.058,36)));
  ctx.font='600 '+fs+'px '+CFONT;const rankW=Math.max(fs*2.45,ctx.measureText('#'+n).width+pad*2);
- ctx.font='600 '+scoreFs+'px '+CFONT;const scoreW=Math.max(scoreFs*3,ctx.measureText(Number(o.maxScale||10).toFixed(1)).width+pad*2);
+ ctx.font='600 '+scoreFs+'px '+CFONT;const scoreW=Math.max(scoreFs*3,ctx.measureText(Number(o.maxScale||10).toFixed(1)).width+14+pad);
  const scoreX=lx+lw-14,scoreLeft=lx+lw-scoreW,barW=Math.max(0,scoreLeft-lx),labelX=lx+rankW+pad;
  const iconSize=Math.min(18,bodyH*.42),iconW=ranked.some(it=>o.sel!==null&&it.i===o.sel)?iconSize+pad:0;
- for(let i=0;i<n;i++){
-  const y=Math.round(top+i*rh),rowH=Math.round(top+(i+1)*rh)-y;if(rowH<=gap)continue;
+ for(let i=cfg.start;i<cfg.end;i++){
+  const y=Math.round(top+(i-cfg.start)*rh),rowH=Math.round(top+(i-cfg.start+1)*rh)-y;if(rowH<=gap)continue;
   const h=rowH-gap,Y=y+gap/2;
-  const p=clamp((t-(intro+(n-1-i)*stag))/dur,0,1),e=ease(p),it=ranked[i],rating=clamp(Number(it.rating)||0,0,o.maxScale||10),value=p>=1?rating:ratingRollValue(rating,p);
+  const p=progress(i),e=ease(p),it=ranked[i],rating=clamp(Number(it.rating)||0,0,o.maxScale||10),value=p>=1?rating:ratingRollValue(rating,p);
   const ratio=clamp(value/(o.maxScale||10),0,1),col=ratingColor(value,o.maxScale),rgb=(style==='tinted'||style==='fading')?renderColourParts(col):null,filled=barW*ratio;
   const selected=o.sel!==null&&it.i===o.sel;
   let nameRight=scoreLeft-pad-iconW,textY=Y+h/2,rankInkColour=ink;
-  rect(lx,Y,lw,h,surface);
+  if(theme.backing)rect(lx,Y,lw,h,theme.backing);
   if(style==='underline'){
    const band=Math.max(1,Math.min(7,h*.13)),bandY=Y+h-pad*.45-band;
    rect(lx+pad,bandY,Math.max(0,barW-pad*2),band,track);
@@ -3693,14 +3795,8 @@ function drawRankedList(ctx,t,ranked,o,per,intro,cfg,theme){
 
 
    }
-  }else if(style==='typography'){
-   rect(lx,Y+h-Math.min(1,h*.05),lw,Math.min(1,h*.05),rule);
   }else if(style==='rank'){
    if(p>0){rect(lx,Y,rankW,h,col);rankInkColour=rankInk(col)}
-  }else if(style==='mono'){
-   if(p>0&&filled>0){rect(lx,Y,filled,h,neutral);const edge=Math.min(filled,Math.max(1,h*.11));rect(lx+filled-edge,Y,edge,h,col)}
-  }else if(style==='illuminated'){
-   if(p>0){rect(lx,Y,filled,h,neutral);rect(scoreLeft,Y,scoreW,h,col)}
   }
   // Clip labels and scores to their respective row and column.
   ctx.save();ctx.beginPath();ctx.rect(lx,Y,lw,h);ctx.clip();
@@ -3710,15 +3806,22 @@ function drawRankedList(ctx,t,ranked,o,per,intro,cfg,theme){
    ctx.globalAlpha*=reveal;
    ctx.font='600 '+fs+'px '+CFONT;ctx.fillStyle=rankInkColour;ctx.textAlign='center';labelText('#'+(i+1),lx+rankW/2,textY,Math.max(1,rankW-pad));
    const room=Math.max(0,nameRight-labelX);
-   if(room>fs){ctx.textAlign='left';ctx.fillStyle=ink;const label=fit(ctx,String(it.name||''),room);const slide=Math.min(pad*1.5,room*.1)*(1-e);ctx.save();ctx.beginPath();ctx.rect(labelX,Y,room,h);ctx.clip();labelText(label,labelX+slide,textY);ctx.restore()}
-   ctx.save();ctx.globalAlpha= smooth((e-.15)/.3);ctx.font='600 '+scoreFs+'px '+CFONT;ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.fillStyle='#fff';outlinedText(ctx,value.toFixed(1),scoreX,y+rowH/2+scoreFs*.35,scoreFs);ctx.restore();
+   if(room>fs){
+    ctx.textAlign='left';ctx.fillStyle=ink;
+    const name=String(it.name||''),slide=Math.min(pad*1.5,room*.1)*(1-e);
+    const lines=trackLabelLines(ctx,name,room,fs,h,cfg.adaptive&&style!=='underline');
+    ctx.save();ctx.beginPath();ctx.rect(labelX,Y,room,h);ctx.clip();
+    lines.forEach((line,j)=>labelText(line,labelX+slide,textY+(j-(lines.length-1)/2)*fs*1.15));
+    ctx.restore();
+   }
+   ctx.save();ctx.globalAlpha= smooth((e-.15)/.3);ctx.font='600 '+scoreFs+'px '+CFONT;ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.fillStyle=style==='typographyColour'?col:'#fff';outlinedText(ctx,value.toFixed(1),scoreX,y+rowH/2+scoreFs*.35,scoreFs);ctx.restore();
    if(selected&&iconW>0){const sz=iconSize,ix=scoreLeft-pad-sz,base=textY+sz*.45;for(let k=0;k<3;k++){const bh=sz*(.25+.75*Math.abs(Math.sin(t*6+k*1.7)));rect(ix+k*sz/3,base-bh,Math.max(1,sz*.19),bh,ink)}}
   }else{
    ctx.font='600 '+fs+'px '+CFONT;ctx.fillStyle='#777';ctx.textAlign='center';ctx.fillText('#'+(i+1),lx+rankW/2,textY,Math.max(1,rankW-pad));
   }
   ctx.restore();
  }
- ctx.restore();return finalT;
+ ctx.restore();
 }
 
 /* Final Average Badge (preserves outline & near-perfect alignment) */
@@ -3757,7 +3860,8 @@ function draw(ctx,t,ranked,o,per,intro){
 
   if(o.aspect==='portrait'){
     const W=1080,H=1920;ctx.scale(fullW/W,fullH/H);
-    const cx=56,cy=140,rightSafe=175,colW=W-cx-rightSafe,cs=o.vinyl?224:240;
+    // Organic feed, 1080 x 1920. Leave room for search, the action rail and a short caption.
+    const cx=56,cy=228,rightSafe=184,bottomSafe=360,colW=W-cx-rightSafe,cs=o.vinyl?224:240;
     let tx=cx+cs+42,bx=cx+colW-64,by=cy+cs-24,bR=58,bNum=34;
     if(o.vinyl){const vr=109,vx=cx+cs-84+vr,vy=cy+cs/2;drawSpinningVinyl(ctx,t,o.vinyl,cx,cy,cs,vx,vy,vr);tx=vx+vr+30;bx=cx+colW-56;by=cy+cs-20;bR=54;bNum=32}
     drawCover(ctx,cx,cy,cs,theme);
@@ -3765,14 +3869,15 @@ function draw(ctx,t,ranked,o,per,intro){
     const T=fitTitle(ctx,album.title,tw,[40,34,30],[2,3,3],1.2),lines=T.lines;ctx.font=`600 ${T.size}px ${CFONT}`;lines.forEach((l,i)=>ctx.fillText(l,tx,cy+52+i*T.lh));
     ctx.fillStyle=theme.muted;ctx.font=`400 26px ${CFONT}`;ctx.fillText(fit(ctx,album.artist,aw),tx,cy+52+lines.length*T.lh+8);
     const rel=releaseLabel();if(rel){ctx.font=`400 22px ${CFONT}`;ctx.fillText(fit(ctx,rel,aw),tx,cy+52+lines.length*T.lh+42)}
-    const top=420,finalT=drawRankedList(ctx,t,ranked,o,per,intro,{lx:cx,lw:colW,top,avail:1610-top,maxRh:82,slideDx:260},theme);
+    const top=by+bR+18,finalT=drawRankedList(ctx,t,ranked,o,per,intro,{lx:cx,lw:colW,top,avail:H-bottomSafe-top},theme);
     drawBadge(ctx,t,finalT,o.avg,o.maxScale,bx,by,bR,bNum,14,theme,normaliseRenderStyle(o.renderStyle));
     ctx.restore();
     return;
   }
-  if(o.aspect==='square'){
-    const W=1080,H=1080;ctx.scale(fullW/W,fullH/H);
-    const cx=48,cy=44,colW=W-cx*2,cs=o.vinyl?188:204;let tx=cx+cs+34;
+  if(o.aspect==='square'||o.aspect==='standard'){
+    const W=o.aspect==='standard'?1440:1080,H=1080;ctx.scale(fullW/W,fullH/H);
+    // A width-fitted 4:3 post sits between the search and caption overlays.
+    const cx=48,cy=44,rightSafe=o.aspect==='standard'?W/6:cx,colW=W-cx-rightSafe,cs=o.vinyl?188:204;let tx=cx+cs+34;
     if(o.vinyl){const vr=91,vx=cx+cs-70+vr,vy=cy+cs/2;drawSpinningVinyl(ctx,t,o.vinyl,cx,cy,cs,vx,vy,vr);tx=vx+vr+28}
     drawCover(ctx,cx,cy,cs,theme);
     const tw=Math.max(200,cx+colW-tx-116);ctx.fillStyle=theme.text;ctx.font=`600 34px ${CFONT}`;
@@ -3822,7 +3927,7 @@ function buildRenderConfig(forPhoto){
     if(src==='preview'&&selected!==null&&tracks[selected]){npName=tracks[selected].name;selIdx=selected}
     else if(src==='file'&&$('#afile').files[0])npName=$('#afile').files[0].name.replace(/\.[^.]+$/,'');
   }
-  return{aspect,res,W,H,o:{np:npName,sel:selIdx,avg:tracks.reduce((s,t)=>s+t.rating,0)/(tracks.length||1),aspect,res,maxScale:scaleMax,renderStyle:normaliseRenderStyle($('#renderStyle').value),vinyl:useVinyl?getVinylSprite():null,bgStyle,bgCustom,blurBg:bgStyle==='blur'?getBlurBg(W,H):null}};
+  return{aspect,res,W,H,o:{np:npName,sel:selIdx,avg:tracks.reduce((s,t)=>s+t.rating,0)/(tracks.length||1),aspect,res,maxScale:scaleMax,blackRows:$('#blackRows').checked,renderStyle:normaliseRenderStyle($('#renderStyle').value),vinyl:useVinyl?getVinylSprite():null,bgStyle,bgCustom,blurBg:bgStyle==='blur'?getBlurBg(W,H):null}};
 }
 let liveTimer=null;
 function scheduleLivePreview(){clearTimeout(liveTimer);invalidateRankPNG();liveTimer=setTimeout(renderLivePreview,35)}
@@ -3837,7 +3942,14 @@ function renderLivePreview(){
   const per=0.5;draw(ctx,INTRO+ranked.length*per+1.2,ranked,cfg.o,per,INTRO);
   scheduleRankPNG(cv);
 }
+function syncBlurControl(input,bg){
+  input.parentElement.classList.toggle('hide',bg.value!=='blur');
+  input.style.setProperty('--pct',(100*input.value/input.max)+'%');
+  input.nextElementSibling.value=input.value+' px';
+  input.setAttribute('aria-valuetext',input.value+' pixels');
+}
 function syncExportUI(){
+  syncBlurControl($('#bgBlur'),$('#bgStyle'));
   const aspect=$('#aspect').value,resSel=$('#resolution');
   if(resSel){
     for(const opt of resSel.options){
@@ -3856,7 +3968,9 @@ $('#resolution').onchange=()=>{scheduleSave();scheduleLivePreview()};
 $('#bgStyle').onchange=()=>{syncExportUI();scheduleSave();scheduleLivePreview()};
 $('#bgCustom').oninput=()=>{scheduleSave();scheduleLivePreview()};
 $('#vinylOpt').onchange=()=>{scheduleSave();scheduleLivePreview()};
-$('#renderStyle').onchange=()=>{scheduleSave();scheduleLivePreview()};
+$('#bgBlur').oninput=()=>{syncBlurControl($('#bgBlur'),$('#bgStyle'));scheduleSave();scheduleLivePreview()};
+$('#blackRows').onchange=()=>{rowChoices.set($('#renderStyle').value,$('#blackRows').checked);scheduleSave();scheduleLivePreview()};
+$('#renderStyle').onchange=()=>{syncRowChoice();scheduleSave();scheduleLivePreview()};
 $('#duration').onchange=()=>{if(scrubberBuf)syncClipInputsAndDuration(true);updateRankEstimate();scheduleSave()};
 
 /* ---------- Export Pipeline (WebCodecs MP4 + MediaRecorder Fallback + PNG) ---------- */
@@ -4719,7 +4833,7 @@ function renderCompare(cascadeEntrance=false){finishCompareCascade();const pair=
  if(cascadeEntrance&&selectionChanged&&currentView==='compare'&&!motionReduced())observeCompareCascade();
 }
 for(const x of ['A','B']){$('#cmp'+x).onchange=()=>{closeCompareExplorer(x);renderCompare(true)};$('#cmpArt'+x).onclick=()=>openCompareExplorer(x)}$('#cmpOrder').onchange=()=>renderCompare();$('#cmpIncludeStats').onchange=()=>{clearComparisonPreview();updateCollectionEstimates()};
-for(const id of ['cmpAspect','cmpRes','cmpBg','cmpCustom'])$('#'+id).addEventListener('change',()=>{$('#cmpCustom').classList.toggle('hide',$('#cmpBg').value!=='custom');clearComparisonPreview()});
+for(const id of ['cmpAspect','cmpRes','cmpBg','cmpCustom'])$('#'+id).addEventListener('change',()=>{syncBlurControl($('#cmpBlur'),$('#cmpBg'));$('#cmpCustom').classList.toggle('hide',$('#cmpBg').value!=='custom');clearComparisonPreview()});
 
 // Share in-flight cover requests between photo estimates and exports without retaining decoded images.
 const pendingComparisonCovers=new Map();
@@ -4736,7 +4850,7 @@ async function renderComparisonPhoto(sample=false){const pair=selectedComparison
  const lists=pair.map(orderedComparison),n=Math.max(...lists.map(x=>x.length));if(n>450)throw Error('Too many tracks for one photo');const cv=document.createElement('canvas'),W=1600,margin=56,gap=48,col=(W-2*margin-gap)/2,cover=col,base=margin+70,statsY=base+cover+158,includeStats=$('#cmpIncludeStats').checked,trackY=statsY+(includeStats?4*54:0)+74,rowH=58,H=trackY+n*rowH+44;
  const aspect=$('#cmpAspect').value,res=$('#cmpRes').value,bgStyle=$('#cmpBg').value,custom=$('#cmpCustom').value;const full=collectionExportLayout(W,H,aspect,res),layout=sample?sampleExportLayout(full):full;cv.width=layout.width;cv.height=layout.height;const ctx=cv.getContext('2d');if(!ctx)throw Error('Canvas unavailable');const {zoom,dx,dy}=layout;
  const theme=getTheme(bgStyle,custom),light=theme.text==='#000'||theme.text==='#111'||theme.text==='#161412',bg=theme.bg,surface=theme.rowBg,fg=theme.text,muted=theme.muted,border=theme.border;const scoreColor=v=>light?ratingColor(v).replace(/ (\d+)%\)$/,(_,l)=>' '+Math.round(Number(l)*.66)+'%)'):ratingColor(v);
- const font=(size,bold=false)=>ctx.font=`${bold?'600':'400'} ${size}px ${CFONT}`;const text=(str,x,y,size,color=fg,bold=false,max=W)=>{font(size,bold);ctx.fillStyle=color;ctx.fillText(fit(ctx,String(str),max),x,y)};const imgs=await Promise.all(pair.map(s=>cmpCover(s.artUrls?.[0])));ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);if(bgStyle==='blur'){ctx.save();ctx.filter='blur('+Math.max(20,Math.round(cv.width*.035))+'px)';imgs.forEach((im,i)=>{if(im)ctx.drawImage(im,i*cv.width/2,0,cv.width/2,cv.height)});ctx.restore();ctx.fillStyle='#000b';ctx.fillRect(0,0,cv.width,cv.height)}ctx.setTransform(zoom,0,0,zoom,dx,dy);text('/10 ▌ / album comparison',margin,margin,29,fg,true);
+ const font=(size,bold=false)=>ctx.font=`${bold?'600':'400'} ${size}px ${CFONT}`;const text=(str,x,y,size,color=fg,bold=false,max=W)=>{font(size,bold);ctx.fillStyle=color;ctx.fillText(fit(ctx,String(str),max),x,y)};const imgs=await Promise.all(pair.map(s=>cmpCover(s.artUrls?.[0])));ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);if(bgStyle==='blur'){ctx.save();const amount=+$('#cmpBlur').value;if('filter' in ctx)ctx.filter='blur('+exportBlurRadius(cv.width,cv.height,amount)+'px)';imgs.forEach((im,i)=>{if(im)ctx.drawImage(blurSource(ctx,im,amount),i*cv.width/2,0,cv.width/2,cv.height)});ctx.restore();ctx.fillStyle='#000b';ctx.fillRect(0,0,cv.width,cv.height)}ctx.setTransform(zoom,0,0,zoom,dx,dy);text('/10 ▌ / album comparison',margin,margin,29,fg,true);
  pair.forEach((s,i)=>{const x=margin+i*(col+gap);ctx.fillStyle=surface;ctx.fillRect(x,base,cover,cover);if(imgs[i]){const im=imgs[i],side=Math.min(im.naturalWidth,im.naturalHeight);ctx.drawImage(im,(im.naturalWidth-side)/2,(im.naturalHeight-side)/2,side,side,x,base,cover,cover)}else text('no cover',x+24,base+48,24,muted);text(s.title,x,base+cover+43,32,fg,true,col);text([s.artist,s.year].filter(Boolean).join(' · '),x,base+cover+77,22,muted,false,col);const v=cmpStats(s).avg;text(v.toFixed(2)+' / 10',x,base+cover+125,38,scoreColor(v),true,col)});
  const stats=pair.map(cmpStats);if(includeStats)[['tracks rated','count',false],['highest score','high',true],['lowest score','low',true],['perfect scores','perfect',false]].forEach(([label,key,dec],i)=>{const y=statsY+i*54;ctx.fillStyle=border;ctx.fillRect(margin,y,W-2*margin,1);text(dec?stats[0][key].toFixed(1):stats[0][key],margin,y+35,24,dec?scoreColor(stats[0][key]):fg,true);font(22);ctx.textAlign='center';ctx.fillStyle=muted;ctx.fillText(label,W/2,y+35);ctx.textAlign='right';font(24,true);ctx.fillStyle=dec?scoreColor(stats[1][key]):fg;ctx.fillText(dec?stats[1][key].toFixed(1):stats[1][key],W-margin,y+35);ctx.textAlign='left'});text('track comparison · '+(order==='score'?'highest score':'track order')+' · all scores /10',margin,trackY-22,22,muted);
  for(let i=0;i<2;i++){const x=margin+i*(col+gap);for(let j=0;j<n;j++){const t=lists[i][j],y=trackY+j*rowH;ctx.fillStyle=border;ctx.fillRect(x,y,col,1);text(j+1,x,y+26,19,muted);if(!t){text('—',x+52,y+26,21,muted);continue}text(t.name,x+52,y+26,23,fg,false,col-144);ctx.textAlign='right';font(23,true);ctx.fillStyle=scoreColor(t.score);ctx.fillText(t.score.toFixed(1),x+col,y+26);ctx.textAlign='left';ctx.fillStyle=surface;ctx.fillRect(x+52,y+36,col-52,5);ctx.fillStyle=scoreColor(t.score);ctx.fillRect(x+52,y+36,(col-52)*t.score/10,5)}}
@@ -4899,8 +5013,9 @@ function samplePNGBytes(blob,full,sample){return Math.round(blob.size*(full.widt
 const sizeSamples={cmp:{key:'',seq:0,timer:null},disc:{key:'',seq:0,timer:null}};
 function setCollectionExact(kind,bytes){const state=sizeSamples[kind];clearTimeout(state.timer);++state.seq;$('#'+kind+'SizeEstimate').textContent='photo · '+formatMB(bytes)}
 function queueCollectionEstimate(kind,key,render){const state=sizeSamples[kind],el=$('#'+kind+'SizeEstimate');if(state.key===key)return;state.key=key;clearTimeout(state.timer);const seq=++state.seq;if(!key){el.textContent='';return}el.textContent='estimated photo · calculating…';state.timer=setTimeout(async()=>{try{const bytes=await render(true);if(seq!==state.seq)return;el.textContent=Number.isFinite(bytes)?'estimated photo · ~'+formatMB(bytes):'photo size shown after export'}catch(e){if(seq===state.seq)el.textContent='photo size shown after export'}},400)}
-function updateCollectionEstimates(){const pair=selectedComparison();const values=ids=>ids.map(id=>{const el=$('#'+id);return el.type==='checkbox'?el.checked:el.value});const cmpKeyForSize=pair.every(Boolean)&&cmpKey(pair[0])!==cmpKey(pair[1])?JSON.stringify([cmpRenderKey,values(['cmpAspect','cmpRes','cmpBg','cmpCustom','cmpIncludeStats'])]):'';queueCollectionEstimate('cmp',cmpKeyForSize,renderComparisonPhoto);const {rated,missing}=discRowsData();const discKeyForSize=rated.length?JSON.stringify([discRenderKey,values(['discAspect','discRes','discBg','discCustom'])]):'';queueCollectionEstimate('disc',discKeyForSize,renderDiscographyPhoto)}
+function updateCollectionEstimates(){const pair=selectedComparison();const values=ids=>ids.map(id=>{const el=$('#'+id);return el.type==='checkbox'?el.checked:el.value});const cmpKeyForSize=pair.every(Boolean)&&cmpKey(pair[0])!==cmpKey(pair[1])?JSON.stringify([cmpRenderKey,values(['cmpAspect','cmpRes','cmpBg','cmpCustom','cmpBlur','cmpIncludeStats'])]):'';queueCollectionEstimate('cmp',cmpKeyForSize,renderComparisonPhoto);const {rated,missing}=discRowsData();const discKeyForSize=rated.length?JSON.stringify([discRenderKey,values(['discAspect','discRes','discBg','discCustom'])]):'';queueCollectionEstimate('disc',discKeyForSize,renderDiscographyPhoto)}
 for(const id of ['discAspect','discRes','discBg','discCustom'])$('#'+id).addEventListener('change',()=>{$('#discCustom').classList.toggle('hide',$('#discBg').value!=='custom');clearDiscPreview();updateCollectionEstimates()});
+$('#cmpBlur').oninput=()=>{syncBlurControl($('#cmpBlur'),$('#cmpBg'));clearComparisonPreview();updateCollectionEstimates()};
 for(const id of ['cmpAspect','cmpRes','cmpBg','cmpCustom'])$('#'+id).addEventListener('change',updateCollectionEstimates);
 for(const id of ['aspect','resolution','duration','asrc'])for(const event of ['input','change'])$('#'+id).addEventListener(event,updateRankEstimate);
 /* ---------- Shared confirmation modal ---------- */
